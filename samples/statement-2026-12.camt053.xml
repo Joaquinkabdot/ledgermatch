@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>STMT-2026-12-01</MsgId>
+      <CreDtTm>2026-12-02T06:00:00</CreDtTm>
+    </GrpHdr>
+    <Stmt>
+      <Id>2026-12-01</Id>
+      <Acct>
+        <Id><IBAN>ES7921000813610123456789</IBAN></Id>
+        <Ccy>EUR</Ccy>
+      </Acct>
+      <Ntry>
+        <Amt Ccy="EUR">815.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-12-01</Dt></BookgDt>
+        <AcctSvcrRef>BK2026120100003</AcctSvcrRef>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><EndToEndId>SONRISA-1201</EndToEndId></Refs>
+            <RltdPties>
+              <Dbtr><Nm>CLINICA DENTAL SONRISA SLP</Nm></Dbtr>
+              <DbtrAcct><Id><IBAN>ES1001822370420201234567</IBAN></Id></DbtrAcct>
+            </RltdPties>
+            <RmtInf><Ustrd>RESTO FRA 2026/0046</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">45.30</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-12-01</Dt></BookgDt>
+        <AcctSvcrRef>BK2026120100004</AcctSvcrRef>
+        <NtryDtls>
+          <TxDtls>
+            <RltdPties>
+              <Cdtr><Nm>TELEFONICA DE ESPANA SAU</Nm></Cdtr>
+            </RltdPties>
+            <RmtInf><Ustrd>FACTURA MOVILES NOVIEMBRE</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>
