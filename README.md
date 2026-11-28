@@ -252,11 +252,15 @@ Errors are `application/problem+json`: `400` validation errors (per field), `401
 dotnet test
 ```
 
-Measured on the development machine (Windows 11, .NET SDK 9.0.102 running the `net8.0` tests): the unit test
-project runs **211 tests, all passing**; `dotnet test tests/LedgerMatch.UnitTests -c Release --no-build` took
-74 s wall-clock, of which the test run itself reported 3 s (the rest is VSTest start-up and discovery).
-The integration test project contains 29 tests (as listed by `dotnet test --list-tests`); they need Docker and
-run on every push in CI.
+Measured results (numbers copied from real runs, not estimates):
+
+- **CI** ([run 46106024020](https://github.com/Joaquinkabdot/ledgermatch/actions/runs/46106024020), `ubuntu-latest`,
+  .NET 8 SDK): **211 unit tests passed** (VSTest-reported duration 151 ms) and **28 integration tests passed**
+  (VSTest-reported duration 1 s), 0 failed, 0 skipped.
+- **Locally** (Windows 11, .NET SDK 9.0.102 running the `net8.0` tests): the same 211 unit tests pass;
+  `dotnet test tests/LedgerMatch.UnitTests -c Release --no-build` took 74 s wall-clock, of which the test run itself
+  reported 3 s (the rest is VSTest start-up and discovery). The integration tests need Docker, which was not
+  available on that machine, so they were only run in CI.
 
 - **Unit tests** (`tests/LedgerMatch.UnitTests`): every rule in isolation, rule ordering and auto-accept behaviour
   of the engine, the bounded subset search, the reference extractor (noisy remittance texts, dates and amounts that
