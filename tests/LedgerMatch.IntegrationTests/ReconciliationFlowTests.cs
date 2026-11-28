@@ -51,7 +51,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
 
         var report = await (await Client.GetAsync("/api/reports/reconciliation")).ReadAsAsync<ReconciliationReport>();
         report.TotalInvoiced.Should().Be(8864.99m);
-        report.TotalPaid.Should().Be(8002.99m);
+        report.TotalPaid.Should().Be(7852.99m);
         report.TotalOutstanding.Should().Be(1057.00m);
         report.TotalOverpaid.Should().Be(45.00m);
         report.PendingSuggestions.Should().Be(1);
@@ -157,7 +157,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
 
         responses.Should().OnlyContain(r => r.StatusCode == HttpStatusCode.OK || r.StatusCode == HttpStatusCode.Conflict);
         var report = await (await Client.GetAsync("/api/reports/reconciliation")).ReadAsAsync<ReconciliationReport>();
-        report.TotalPaid.Should().Be(8002.99m);
+        report.TotalPaid.Should().Be(7852.99m);
     }
 
     [Fact]

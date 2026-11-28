@@ -2,7 +2,6 @@ using LedgerMatch.Api.Common;
 using LedgerMatch.Domain.Matching;
 using LedgerMatch.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LedgerMatch.Api.Features.Matches;
@@ -80,7 +79,7 @@ internal static class MatchEndpoints
         CancellationToken cancellationToken) =>
         await ToResultAsync(await decisions.RejectAsync(id, cancellationToken), db, cancellationToken);
 
-    private static async Task<Results<CreatedAtRoute<MatchResponse>, NotFound<ProblemDetails>>> CreateManualAsync(
+    private static async Task<Results<CreatedAtRoute<MatchResponse>, ProblemHttpResult>> CreateManualAsync(
         CreateManualMatchRequest request,
         MatchDecisionService decisions,
         LedgerMatchDbContext db,
@@ -89,12 +88,10 @@ internal static class MatchEndpoints
         var matchId = await decisions.CreateManualAsync(request, cancellationToken);
         if (matchId is null)
         {
-            return TypedResults.NotFound(new ProblemDetails
-            {
-                Status = StatusCodes.Status404NotFound,
-                Title = "Not found",
-                Detail = "The transaction or the invoice does not exist.",
-            });
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not found",
+                detail: "The transaction or the invoice does not exist.");
         }
 
         var match = await FindAsync(db, matchId.Value, cancellationToken);
