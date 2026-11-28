@@ -9,7 +9,7 @@ namespace LedgerMatch.IntegrationTests;
 
 public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fixture)
 {
-    [Fact]
+    [IntegrationFact]
     public async Task Creates_reads_and_updates_a_customer()
     {
         var created = await Client.PostJsonAsync("/api/customers", new CustomerRequest("Construcciones Peña S.L.", "es91 2100 0418 4502 0005 1332"));
@@ -25,7 +25,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         fetched.Iban.Should().BeNull();
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Rejects_invalid_customers_with_validation_problems()
     {
         var response = await Client.PostJsonAsync("/api/customers", new CustomerRequest("", "ES00 1234"));
@@ -34,7 +34,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         problem.Errors.Keys.Should().BeEquivalentTo("name", "iban");
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Missing_resources_return_404()
     {
         (await Client.GetAsync($"/api/customers/{Guid.NewGuid()}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -43,7 +43,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
             .StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Lists_are_paginated_and_searchable()
     {
         foreach (var name in new[] { "Alfa SL", "Beta SA", "Gamma Peña SL" })
@@ -62,7 +62,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         search.Items.Should().ContainSingle().Which.Name.Should().Be("Gamma Peña SL");
     }
 
-    [Theory]
+    [IntegrationTheory]
     [InlineData("page=0")]
     [InlineData("pageSize=0")]
     [InlineData("pageSize=101")]
@@ -73,7 +73,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         problem.Errors.Should().NotBeEmpty();
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Creates_an_invoice_with_a_canonical_number()
     {
         var customer = await SampleData.CreateCustomerAsync(Client, "Alfa SL", null);
@@ -90,7 +90,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         listed.Items.Should().ContainSingle().Which.Id.Should().Be(invoice.Id);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Validates_invoices()
     {
         var customer = await SampleData.CreateCustomerAsync(Client, "Alfa SL", null);
@@ -102,7 +102,7 @@ public sealed class CustomerAndInvoiceTests(ApiFixture fixture) : ApiTestBase(fi
         (await unknownCustomer.ReadValidationProblemAsync()).Errors.Keys.Should().BeEquivalentTo("customerId");
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Duplicate_invoice_numbers_conflict()
     {
         var customer = await SampleData.CreateCustomerAsync(Client, "Alfa SL", null);

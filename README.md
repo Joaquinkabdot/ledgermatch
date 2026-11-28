@@ -252,6 +252,10 @@ Errors are `application/problem+json`: `400` validation errors (per field), `401
 dotnet test
 ```
 
+The integration tests use Testcontainers. On a machine without a running Docker daemon they are reported as
+skipped (`[IntegrationFact]` / `[IntegrationTheory]`, see `tests/LedgerMatch.IntegrationTests/Infrastructure/DockerEnvironment.cs`)
+so the unit tests still run. On CI (`CI=true`) they are never skipped: no Docker means a failed build.
+
 Measured results (numbers copied from real runs, not estimates):
 
 - **CI** ([run 46106024020](https://github.com/Joaquinkabdot/ledgermatch/actions/runs/46106024020), `ubuntu-latest`,

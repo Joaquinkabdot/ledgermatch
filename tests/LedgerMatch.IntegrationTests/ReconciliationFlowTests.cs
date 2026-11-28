@@ -15,7 +15,7 @@ namespace LedgerMatch.IntegrationTests;
 /// <summary>End-to-end: seed the sample customers and invoices, import the sample statements and reconcile.</summary>
 public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fixture)
 {
-    [Fact]
+    [IntegrationFact]
     public async Task Reconciles_the_sample_statement()
     {
         var invoices = await SampleData.SeedAsync(Client);
@@ -65,7 +65,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         });
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Confirming_a_suggestion_pays_the_invoice()
     {
         var invoices = await SampleData.SeedAsync(Client);
@@ -89,7 +89,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         (await again.ReadProblemAsync(HttpStatusCode.Conflict)).Detail.Should().Contain("already Accepted");
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Rejected_suggestions_are_not_proposed_again()
     {
         await SampleData.SeedAsync(Client);
@@ -106,7 +106,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         (await SuggestionsAsync()).Should().BeEmpty();
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Unmatched_payments_can_be_matched_manually()
     {
         var invoices = await SampleData.SeedAsync(Client);
@@ -130,7 +130,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         details.Matches.Should().HaveCount(2);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task A_later_camt053_statement_settles_the_remaining_balance()
     {
         var invoices = await SampleData.SeedAsync(Client);
@@ -147,7 +147,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         invoice.Matches.Select(m => m.Amount).Should().Equal(1000m, 815m);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Concurrent_runs_never_double_allocate()
     {
         await SampleData.SeedAsync(Client);
@@ -160,7 +160,7 @@ public sealed class ReconciliationFlowTests(ApiFixture fixture) : ApiTestBase(fi
         report.TotalPaid.Should().Be(7852.99m);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Deciding_an_unknown_match_returns_404()
     {
         (await Client.PostAsync($"/api/matches/{Guid.NewGuid()}/confirm", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);

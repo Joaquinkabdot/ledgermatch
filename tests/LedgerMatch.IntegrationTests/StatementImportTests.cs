@@ -10,7 +10,7 @@ namespace LedgerMatch.IntegrationTests;
 
 public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixture)
 {
-    [Fact]
+    [IntegrationFact]
     public async Task Imports_the_sample_csv()
     {
         var response = await Client.UploadAsync("statement-2026-11.csv", SampleData.Sample("statement-2026-11.csv"));
@@ -29,7 +29,7 @@ public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixtu
         transactions.Items[0].CounterpartyIban.Should().Be("ES9121000418450200051332");
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Reimporting_the_same_file_is_idempotent()
     {
         var content = SampleData.Sample("statement-2026-11.csv");
@@ -44,7 +44,7 @@ public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixtu
         statements.TotalCount.Should().Be(1);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Concurrent_uploads_of_the_same_file_store_it_once()
     {
         var content = SampleData.Sample("statement-2026-11.csv");
@@ -56,7 +56,7 @@ public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixtu
         statements.TotalCount.Should().Be(1);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Imports_camt053_xml()
     {
         var response = await Client.UploadAsync("statement-2026-12.camt053.xml", SampleData.Sample("statement-2026-12.camt053.xml"));
@@ -67,7 +67,7 @@ public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixtu
         import.CreditCount.Should().Be(1);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Invalid_files_are_rejected_with_line_errors_and_nothing_is_stored()
     {
         var csv = Encoding.UTF8.GetBytes("Fecha;Importe\n05/11/2026;10,00\n99/99/2026;10,00\n");
@@ -81,7 +81,7 @@ public sealed class StatementImportTests(ApiFixture fixture) : ApiTestBase(fixtu
         statements.TotalCount.Should().Be(0);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task Missing_or_empty_file_is_a_validation_error()
     {
         var empty = await Client.UploadAsync("empty.csv", []);

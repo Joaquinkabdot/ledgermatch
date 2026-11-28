@@ -25,13 +25,21 @@ public sealed class ApiFixture : IAsyncLifetime
         .Build();
 
     private WebApplicationFactory<Program>? _factory;
+    private bool _started;
 
     private WebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The fixture has not been initialized.");
 
     public async Task InitializeAsync()
     {
+        if (DockerEnvironment.SkipReason is not null)
+        {
+            // Every test in the collection is skipped; don't try to start a container.
+            return;
+        }
+
         await _postgres.StartAsync();
+        _started = true;
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -77,7 +85,10 @@ public sealed class ApiFixture : IAsyncLifetime
             await _factory.DisposeAsync();
         }
 
-        await _postgres.DisposeAsync();
+        if (_started)
+        {
+            await _postgres.DisposeAsync();
+        }
     }
 }
 
