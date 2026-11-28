@@ -1,0 +1,35 @@
+# Local stack: PostgreSQL 16 + the API on http://localhost:8080 (Swagger UI at /swagger).
+# Defaults are for local use only; override them in a .env file (see .env.example).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ledgermatch
+      POSTGRES_USER: ledgermatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledgermatch}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgermatch -d ledgermatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__LedgerMatch: "Host=postgres;Port=5432;Database=ledgermatch;Username=ledgermatch;Password=${POSTGRES_PASSWORD:-ledgermatch}"
+      Authentication__ApiKey: ${LEDGERMATCH_API_KEY:-local-development-key-not-a-secret}
+      Database__MigrateOnStartup: "true"
+      Swagger__Enabled: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
